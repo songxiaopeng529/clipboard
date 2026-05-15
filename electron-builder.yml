@@ -1,0 +1,57 @@
+appId: com.songxiaopeng.cliboard
+productName: cliboard
+copyright: Copyright © 2026 songxiaopeng
+
+directories:
+  output: release/${version}
+  buildResources: build
+
+# Files included in the final app bundle.
+# out/ is what electron-vite produced. node_modules is auto-included by default,
+# but we list it explicitly to guarantee externalized prod deps (electron-store,
+# nanoid, and their transitive deps like `conf`) get bundled.
+files:
+  - out/**/*
+  - node_modules/**/*
+  - package.json
+  - "!**/node_modules/*/{CHANGELOG.md,README.md,README,readme.md,readme}"
+  - "!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}"
+  - "!**/*.{md,markdown}"
+  - "!**/{.DS_Store,.git,.hg,.svn,CVS,RCS,SCCS,.gitattributes}"
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+  category: public.app-category.productivity
+  # No code signing — recipients will need to right-click → Open the first time.
+  identity: null
+  # Required for clipboard / accessibility access on macOS.
+  extendInfo:
+    NSAppleEventsUsageDescription: cliboard 需要发送按键事件以便自动粘贴。
+    LSUIElement: true # hide from Cmd+Tab and Dock — menubar app
+
+dmg:
+  artifactName: ${productName}-${version}-${arch}.dmg
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  artifactName: ${productName}-${version}-setup.${ext}
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+
+linux:
+  target:
+    - AppImage
+  category: Utility
